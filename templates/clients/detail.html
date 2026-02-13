@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} - Ascent CRM{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="detail-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>{{ client.name }}</h2>
+      <div class="meta">
+        <span class="badge {% if client.client_type == 'high_rise' %}badge-high-rise{% else %}badge-big-box{% endif %} me-2">
+          {{ client.client_type_display }}
+        </span>
+        {% if not client.active %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+        {% if client.city %}<span class="ms-2"><i class="bi bi-geo-alt"></i> {{ client.city }}, {{ client.state }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('client_edit', client_id=client.id) }}" class="btn btn-light btn-sm">
+        <i class="bi bi-pencil"></i> Edit
+      </a>
+      <form method="POST" action="{{ url_for('client_delete', client_id=client.id) }}" class="delete-form">
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Client Info -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-info-circle"></i> Client Info</div>
+      <div class="card-body">
+        {% if client.address %}
+          <p class="mb-1"><strong>Address:</strong></p>
+          <p class="text-muted">{{ client.address }}<br>{{ client.city }}, {{ client.state }} {{ client.zip_code }}</p>
+        {% endif %}
+        {% if client.phone %}
+          <p><strong>Phone:</strong> {{ client.phone }}</p>
+        {% endif %}
+        {% if client.email %}
+          <p><strong>Email:</strong> <a href="mailto:{{ client.email }}">{{ client.email }}</a></p>
+        {% endif %}
+        {% if client.notes %}
+          <p><strong>Notes:</strong></p>
+          <p class="text-muted">{{ client.notes }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Contacts -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-lines-fill"></i> Contacts</span>
+        <a href="{{ url_for('contact_new', client_id=client.id) }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-plus"></i> Add
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if client.contacts %}
+        <ul class="list-group list-group-flush">
+          {% for contact in client.contacts %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <div>
+                <strong>{{ contact.name }}</strong>
+                {% if contact.is_primary %}<span class="badge bg-info ms-1">Primary</span>{% endif %}
+                {% if contact.title %}<br><small class="text-muted">{{ contact.title }}</small>{% endif %}
+                {% if contact.phone %}<br><small><i class="bi bi-telephone"></i> {{ contact.phone }}</small>{% endif %}
+                {% if contact.email %}<br><small><i class="bi bi-envelope"></i> {{ contact.email }}</small>{% endif %}
+              </div>
+              <div class="d-flex flex-column gap-1">
+                <a href="{{ url_for('contact_edit', contact_id=contact.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                <form method="POST" action="{{ url_for('contact_delete', contact_id=contact.id) }}" class="delete-form">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="p-3 text-center text-muted"><small>No contacts added</small></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Buildings & Jobs -->
+  <div class="col-lg-8">
+    <!-- Buildings -->
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-building"></i> Buildings ({{ client.buildings | length }})</span>
+        <a href="{{ url_for('building_new', client_id=client.id) }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-plus"></i> Add Building
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if client.buildings %}
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Name</th><th>Type</th><th>Floors</th><th>Sq Ft</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for b in client.buildings %}
+            <tr>
+              <td><strong>{{ b.name }}</strong>{% if b.address %}<br><small class="text-muted">{{ b.address }}</small>{% endif %}</td>
+              <td>{{ b.building_type_display }}</td>
+              <td>{{ b.floors or '--' }}</td>
+              <td>{{ "{:,}".format(b.square_footage) if b.square_footage else '--' }}</td>
+              <td>
+                <a href="{{ url_for('building_edit', building_id=b.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                <form method="POST" action="{{ url_for('building_delete', building_id=b.id) }}" class="delete-form d-inline">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-3 text-center text-muted"><small>No buildings added</small></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Jobs -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clipboard-check"></i> Jobs ({{ client.jobs | length }})</span>
+        <a href="{{ url_for('job_new') }}?client_id={{ client.id }}" class="btn btn-sm btn-outline-success">
+          <i class="bi bi-plus"></i> New Job
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if client.jobs %}
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Service</th><th>Building</th><th>Date</th><th>Status</th><th>Price</th></tr>
+          </thead>
+          <tbody>
+            {% for job in client.jobs | sort(attribute='scheduled_date', reverse=True) %}
+            <tr>
+              <td><a href="{{ url_for('job_detail', job_id=job.id) }}">{{ job.service_type_display }}</a></td>
+              <td>{{ job.building.name if job.building else '--' }}</td>
+              <td>{{ job.scheduled_date.strftime('%b %d, %Y') if job.scheduled_date else 'TBD' }}</td>
+              <td><span class="badge bg-{{ job.status_color }}">{{ job.status_display }}</span></td>
+              <td>{{ "${:,.2f}".format(job.price) if job.price else '--' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-3 text-center text-muted"><small>No jobs yet</small></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

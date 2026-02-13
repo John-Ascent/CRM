@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h3>
+  <div>
+    <a href="{{ url_for('client_new') }}" class="btn btn-primary btn-action">
+      <i class="bi bi-plus-lg"></i> New Client
+    </a>
+    <a href="{{ url_for('job_new') }}" class="btn btn-success btn-action">
+      <i class="bi bi-plus-lg"></i> New Job
+    </a>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card text-white" style="background: linear-gradient(135deg, #1a5276, #2980b9);">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="stat-value">{{ total_clients }}</div>
+          <div class="stat-label">Active Clients</div>
+        </div>
+        <i class="bi bi-people stat-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card text-white" style="background: linear-gradient(135deg, #e67e22, #f39c12);">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="stat-value">{{ active_jobs }}</div>
+          <div class="stat-label">Active Jobs</div>
+        </div>
+        <i class="bi bi-clipboard-check stat-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card text-white" style="background: linear-gradient(135deg, #1e8449, #27ae60);">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="stat-value">${{ "{:,.0f}".format(revenue_paid) }}</div>
+          <div class="stat-label">Revenue Collected</div>
+        </div>
+        <i class="bi bi-cash-stack stat-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card text-white" style="background: linear-gradient(135deg, #c0392b, #e74c3c);">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="stat-value">${{ "{:,.0f}".format(outstanding) }}</div>
+          <div class="stat-label">Outstanding</div>
+        </div>
+        <i class="bi bi-exclamation-triangle stat-icon"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Upcoming Jobs -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-week"></i> Upcoming Jobs</span>
+        <a href="{{ url_for('jobs_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_jobs %}
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Service</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in upcoming_jobs %}
+            <tr>
+              <td><a href="{{ url_for('job_detail', job_id=job.id) }}">{{ job.client.name }}</a></td>
+              <td>{{ job.service_type_display }}</td>
+              <td>{{ job.scheduled_date.strftime('%b %d, %Y') if job.scheduled_date else 'TBD' }}</td>
+              <td><span class="badge bg-{{ job.status_color }}">{{ job.status_display }}</span></td>
+              <td>{{ "${:,.2f}".format(job.price) if job.price else '--' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-calendar-x"></i>
+          <p>No upcoming jobs scheduled.</p>
+          <a href="{{ url_for('job_new') }}" class="btn btn-primary">Schedule a Job</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <!-- Overdue Invoices -->
+    <div class="card mb-3">
+      <div class="card-header text-danger">
+        <i class="bi bi-exclamation-circle"></i> Overdue Invoices
+      </div>
+      <div class="card-body p-0">
+        {% if overdue_invoices %}
+        <ul class="list-group list-group-flush">
+          {% for inv in overdue_invoices %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{{ url_for('invoice_detail', invoice_id=inv.id) }}">{{ inv.invoice_number }}</a>
+            <span class="text-danger fw-bold">${{ "{:,.2f}".format(inv.amount) }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="p-3 text-center text-muted"><small>No overdue invoices</small></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Clients -->
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-person-plus"></i> Recent Clients
+      </div>
+      <div class="card-body p-0">
+        {% if recent_clients %}
+        <ul class="list-group list-group-flush">
+          {% for c in recent_clients %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('client_detail', client_id=c.id) }}">{{ c.name }}</a>
+            <span class="badge {% if c.client_type == 'high_rise' %}badge-high-rise{% else %}badge-big-box{% endif %}">
+              {{ c.client_type_display }}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="p-3 text-center text-muted"><small>No clients yet</small></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if job else "New" }} Job - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h3 class="mb-3">
+      <i class="bi bi-clipboard-{{ 'check' if job else 'plus' }}"></i>
+      {{ "Edit" if job else "New" }} Job
+    </h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Client *</label>
+              <select name="client_id" id="client_id" class="form-select" required>
+                <option value="">-- Select Client --</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}"
+                  {% if (job and job.client_id == c.id) or (request.args.get('client_id') and request.args.get('client_id') | int == c.id) %}selected{% endif %}>
+                  {{ c.name }} ({{ c.client_type_display }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Building</label>
+              <select name="building_id" id="building_id" class="form-select">
+                <option value="">-- Select Building --</option>
+                {% for b in buildings %}
+                <option value="{{ b.id }}" {% if job and job.building_id == b.id %}selected{% endif %}>
+                  {{ b.name }} ({{ b.client.name }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Service Type *</label>
+              <select name="service_type" class="form-select" required>
+                <option value="window_washing" {% if job and job.service_type == 'window_washing' %}selected{% endif %}>Window Washing</option>
+                <option value="pressure_washing" {% if job and job.service_type == 'pressure_washing' %}selected{% endif %}>Pressure Washing</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for val, label in [('scheduled','Scheduled'),('in_progress','In Progress'),('completed','Completed'),('cancelled','Cancelled')] %}
+                <option value="{{ val }}" {% if job and job.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Scheduled Date</label>
+              <input type="date" name="scheduled_date" class="form-control"
+                     value="{{ job.scheduled_date.strftime('%Y-%m-%d') if job and job.scheduled_date else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Completed Date</label>
+              <input type="date" name="completed_date" class="form-control"
+                     value="{{ job.completed_date.strftime('%Y-%m-%d') if job and job.completed_date else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Crew Lead</label>
+              <input type="text" name="crew_lead" class="form-control"
+                     value="{{ job.crew_lead if job else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Crew Size</label>
+              <input type="number" name="crew_size" class="form-control" min="1"
+                     value="{{ job.crew_size if job and job.crew_size else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Price ($)</label>
+              <input type="number" name="price" class="form-control" step="0.01" min="0"
+                     value="{{ job.price if job and job.price else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Estimated Hours</label>
+              <input type="number" name="estimated_hours" class="form-control" step="0.5" min="0"
+                     value="{{ job.estimated_hours if job and job.estimated_hours else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Actual Hours</label>
+              <input type="number" name="actual_hours" class="form-control" step="0.5" min="0"
+                     value="{{ job.actual_hours if job and job.actual_hours else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="3">{{ job.notes if job else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-lg"></i> {{ "Update" if job else "Create" }} Job
+            </button>
+            <a href="{{ url_for('job_detail', job_id=job.id) if job else url_for('jobs_list') }}"
+               class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

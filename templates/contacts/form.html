@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if contact else "New" }} Contact - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <h3 class="mb-3">
+      <i class="bi bi-person-{{ 'gear' if contact else 'plus' }}"></i>
+      {{ "Edit" if contact else "New" }} Contact for {{ client.name }}
+    </h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name *</label>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ contact.name if contact else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Title</label>
+              <input type="text" name="title" class="form-control"
+                     value="{{ contact.title if contact else '' }}" placeholder="e.g. Property Manager">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" class="form-control"
+                     value="{{ contact.phone if contact else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ contact.email if contact else '' }}">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input type="checkbox" name="is_primary" class="form-check-input" id="primaryCheck"
+                       {% if contact and contact.is_primary %}checked{% endif %}>
+                <label class="form-check-label" for="primaryCheck">Primary Contact</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg"></i> {{ "Update" if contact else "Add" }} Contact
+            </button>
+            <a href="{{ url_for('client_detail', client_id=client.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if invoice else "New" }} Invoice - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h3 class="mb-3">
+      <i class="bi bi-receipt"></i>
+      {{ "Edit" if invoice else "New" }} Invoice
+    </h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Invoice Number *</label>
+              <input type="text" name="invoice_number" class="form-control" required
+                     value="{{ invoice.invoice_number if invoice else next_num }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Job *</label>
+              <select name="job_id" class="form-select" required>
+                <option value="">-- Select Completed Job --</option>
+                {% for j in jobs %}
+                <option value="{{ j.id }}"
+                  {% if (invoice and invoice.job_id == j.id) or (request.args.get('job_id') and request.args.get('job_id') | int == j.id) %}selected{% endif %}>
+                  #{{ j.id }} - {{ j.client.name }} - {{ j.service_type_display }}
+                  ({{ j.completed_date.strftime('%b %d') if j.completed_date else 'N/A' }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Amount ($) *</label>
+              <input type="number" name="amount" class="form-control" step="0.01" min="0" required
+                     value="{{ invoice.amount if invoice else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                {% for val, label in [('draft','Draft'),('sent','Sent'),('paid','Paid'),('overdue','Overdue')] %}
+                <option value="{{ val }}" {% if invoice and invoice.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Issued Date</label>
+              <input type="date" name="issued_date" class="form-control"
+                     value="{{ invoice.issued_date.strftime('%Y-%m-%d') if invoice and invoice.issued_date else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Due Date</label>
+              <input type="date" name="due_date" class="form-control"
+                     value="{{ invoice.due_date.strftime('%Y-%m-%d') if invoice and invoice.due_date else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Paid Date</label>
+              <input type="date" name="paid_date" class="form-control"
+                     value="{{ invoice.paid_date.strftime('%Y-%m-%d') if invoice and invoice.paid_date else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="3">{{ invoice.notes if invoice else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-lg"></i> {{ "Update" if invoice else "Create" }} Invoice
+            </button>
+            <a href="{{ url_for('invoice_detail', invoice_id=invoice.id) if invoice else url_for('invoices_list') }}"
+               class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

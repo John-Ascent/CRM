@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if client else "New" }} Client - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h3 class="mb-3">
+      <i class="bi bi-person-{{ 'gear' if client else 'plus' }}"></i>
+      {{ "Edit" if client else "New" }} Client
+    </h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Company Name *</label>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ client.name if client else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Client Type *</label>
+              <select name="client_type" class="form-select" required>
+                <option value="high_rise" {% if client and client.client_type == 'high_rise' %}selected{% endif %}>High-Rise</option>
+                <option value="big_box" {% if client and client.client_type == 'big_box' %}selected{% endif %}>Big Box</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <input type="text" name="address" class="form-control"
+                     value="{{ client.address if client else '' }}">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">City</label>
+              <input type="text" name="city" class="form-control"
+                     value="{{ client.city if client else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">State</label>
+              <input type="text" name="state" class="form-control" maxlength="2"
+                     value="{{ client.state if client else 'TX' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">ZIP Code</label>
+              <input type="text" name="zip_code" class="form-control"
+                     value="{{ client.zip_code if client else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" class="form-control"
+                     value="{{ client.phone if client else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ client.email if client else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="3">{{ client.notes if client else '' }}</textarea>
+            </div>
+            {% if client %}
+            <div class="col-12">
+              <div class="form-check">
+                <input type="checkbox" name="active" class="form-check-input" id="activeCheck"
+                       {% if client.active %}checked{% endif %}>
+                <label class="form-check-label" for="activeCheck">Active</label>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg"></i> {{ "Update" if client else "Create" }} Client
+            </button>
+            <a href="{{ url_for('client_detail', client_id=client.id) if client else url_for('clients_list') }}"
+               class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if building else "New" }} Building - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h3 class="mb-3">
+      <i class="bi bi-building"></i>
+      {{ "Edit" if building else "New" }} Building for {{ client.name }}
+    </h3>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Building Name *</label>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ building.name if building else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Building Type</label>
+              <select name="building_type" class="form-select">
+                <option value="">-- Select --</option>
+                {% for val, label in [('office_tower','Office Tower'),('retail','Retail'),('warehouse','Warehouse'),('medical','Medical'),('hotel','Hotel'),('mixed_use','Mixed Use'),('other','Other')] %}
+                <option value="{{ val }}" {% if building and building.building_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <input type="text" name="address" class="form-control"
+                     value="{{ building.address if building else '' }}">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">City</label>
+              <input type="text" name="city" class="form-control"
+                     value="{{ building.city if building else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">State</label>
+              <input type="text" name="state" class="form-control" maxlength="2"
+                     value="{{ building.state if building else 'TX' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">ZIP Code</label>
+              <input type="text" name="zip_code" class="form-control"
+                     value="{{ building.zip_code if building else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Floors</label>
+              <input type="number" name="floors" class="form-control" min="1"
+                     value="{{ building.floors if building and building.floors else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Square Footage</label>
+              <input type="number" name="square_footage" class="form-control" min="0"
+                     value="{{ building.square_footage if building and building.square_footage else '' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea name="notes" class="form-control" rows="3">{{ building.notes if building else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg"></i> {{ "Update" if building else "Add" }} Building
+            </button>
+            <a href="{{ url_for('client_detail', client_id=client.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Jobs - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0"><i class="bi bi-clipboard-check"></i> Jobs / Work Orders</h3>
+  <a href="{{ url_for('job_new') }}" class="btn btn-success btn-action">
+    <i class="bi bi-plus-lg"></i> New Job
+  </a>
+</div>
+
+<div class="filter-bar d-flex gap-2 align-items-center flex-wrap">
+  <span class="text-muted me-2">Status:</span>
+  <a href="{{ url_for('jobs_list', status='all', service=filter_service) }}"
+     class="btn btn-sm {% if filter_status == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+  <a href="{{ url_for('jobs_list', status='scheduled', service=filter_service) }}"
+     class="btn btn-sm {% if filter_status == 'scheduled' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Scheduled</a>
+  <a href="{{ url_for('jobs_list', status='in_progress', service=filter_service) }}"
+     class="btn btn-sm {% if filter_status == 'in_progress' %}btn-warning{% else %}btn-outline-secondary{% endif %}">In Progress</a>
+  <a href="{{ url_for('jobs_list', status='completed', service=filter_service) }}"
+     class="btn btn-sm {% if filter_status == 'completed' %}btn-success{% else %}btn-outline-secondary{% endif %}">Completed</a>
+
+  <span class="text-muted ms-3 me-2">Service:</span>
+  <a href="{{ url_for('jobs_list', status=filter_status, service='all') }}"
+     class="btn btn-sm {% if filter_service == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">All</a>
+  <a href="{{ url_for('jobs_list', status=filter_status, service='window_washing') }}"
+     class="btn btn-sm {% if filter_service == 'window_washing' %}btn-info{% else %}btn-outline-secondary{% endif %}">Window Washing</a>
+  <a href="{{ url_for('jobs_list', status=filter_status, service='pressure_washing') }}"
+     class="btn btn-sm {% if filter_service == 'pressure_washing' %}btn-info{% else %}btn-outline-secondary{% endif %}">Pressure Washing</a>
+</div>
+
+{% if jobs %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Building</th>
+          <th>Service</th>
+          <th>Scheduled</th>
+          <th>Crew Lead</th>
+          <th>Status</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td><a href="{{ url_for('job_detail', job_id=job.id) }}">#{{ job.id }}</a></td>
+          <td><a href="{{ url_for('client_detail', client_id=job.client.id) }}">{{ job.client.name }}</a></td>
+          <td>{{ job.building.name if job.building else '--' }}</td>
+          <td>{{ job.service_type_display }}</td>
+          <td>{{ job.scheduled_date.strftime('%b %d, %Y') if job.scheduled_date else 'TBD' }}</td>
+          <td>{{ job.crew_lead or '--' }}</td>
+          <td><span class="badge bg-{{ job.status_color }}">{{ job.status_display }}</span></td>
+          <td>{{ "${:,.2f}".format(job.price) if job.price else '--' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-clipboard-x"></i>
+    <p>No jobs found matching your filters.</p>
+    <a href="{{ url_for('job_new') }}" class="btn btn-success">Create a Job</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

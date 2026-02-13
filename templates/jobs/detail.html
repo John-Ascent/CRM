@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Job #{{ job.id }} - Ascent CRM{% endblock %}
+
+{% block content %}
+<div class="detail-header">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h2>Job #{{ job.id }} - {{ job.service_type_display }}</h2>
+      <div class="meta">
+        <span class="badge bg-{{ job.status_color }} me-2">{{ job.status_display }}</span>
+        <span>{{ job.client.name }}</span>
+        {% if job.building %} &middot; {{ job.building.name }}{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('job_edit', job_id=job.id) }}" class="btn btn-light btn-sm">
+        <i class="bi bi-pencil"></i> Edit
+      </a>
+      <form method="POST" action="{{ url_for('job_delete', job_id=job.id) }}" class="delete-form">
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle"></i> Job Details</div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><td class="text-muted" style="width:40%">Client</td><td><a href="{{ url_for('client_detail', client_id=job.client.id) }}">{{ job.client.name }}</a></td></tr>
+          <tr><td class="text-muted">Building</td><td>{{ job.building.name if job.building else '--' }}</td></tr>
+          <tr><td class="text-muted">Service</td><td>{{ job.service_type_display }}</td></tr>
+          <tr><td class="text-muted">Status</td><td><span class="badge bg-{{ job.status_color }}">{{ job.status_display }}</span></td></tr>
+          <tr><td class="text-muted">Scheduled</td><td>{{ job.scheduled_date.strftime('%B %d, %Y') if job.scheduled_date else 'TBD' }}</td></tr>
+          <tr><td class="text-muted">Completed</td><td>{{ job.completed_date.strftime('%B %d, %Y') if job.completed_date else '--' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-people"></i> Crew &amp; Hours</div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><td class="text-muted" style="width:40%">Crew Lead</td><td>{{ job.crew_lead or '--' }}</td></tr>
+          <tr><td class="text-muted">Crew Size</td><td>{{ job.crew_size or '--' }}</td></tr>
+          <tr><td class="text-muted">Estimated Hours</td><td>{{ job.estimated_hours or '--' }}</td></tr>
+          <tr><td class="text-muted">Actual Hours</td><td>{{ job.actual_hours or '--' }}</td></tr>
+          <tr><td class="text-muted">Price</td><td class="fw-bold">{{ "${:,.2f}".format(job.price) if job.price else '--' }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Invoice -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-receipt"></i> Invoice</span>
+        {% if not job.invoice and job.status == 'completed' %}
+        <a href="{{ url_for('invoice_new') }}?job_id={{ job.id }}" class="btn btn-sm btn-outline-success">
+          <i class="bi bi-plus"></i> Create Invoice
+        </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if job.invoice %}
+        <table class="table table-borderless mb-0">
+          <tr><td class="text-muted">Invoice #</td><td><a href="{{ url_for('invoice_detail', invoice_id=job.invoice.id) }}">{{ job.invoice.invoice_number }}</a></td></tr>
+          <tr><td class="text-muted">Amount</td><td>${{ "{:,.2f}".format(job.invoice.amount) }}</td></tr>
+          <tr><td class="text-muted">Status</td><td><span class="badge bg-{{ job.invoice.status_color }}">{{ job.invoice.status_display }}</span></td></tr>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0 text-center">No invoice created{% if job.status != 'completed' %} (job not yet completed){% endif %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if job.notes %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-journal-text"></i> Notes</div>
+      <div class="card-body">{{ job.notes }}</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
